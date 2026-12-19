@@ -7,7 +7,7 @@ description: Use when writing, editing or reviewing any GitHub Actions workflow,
 
 Owns validating workflow files, the layout of test jobs and the artifacts they upload.
 
-- Validate every workflow in CI with `actionlint` and `zizmor`, as this repository's [reusable workflow](https://github.com/tommystandards/github-standards/blob/main/.github/workflows/check-workflows.yml) does, and run both locally after editing a workflow.
+- Validate every workflow in CI with `actionlint` and `zizmor`, as this repository's [reusable workflow](https://github.com/tommystandards/github/blob/main/.github/workflows/check-workflows.yml) does, and run both locally after editing a workflow.
 - Split test jobs by layer, so a red check names the layer. Run unit and container-backed integration tests on the pull request, and end-to-end tests against a deployed environment.
 - Set `if-no-files-found` on every uploaded artifact, `error` for evidence and `warn` for diagnostics, and an explicit `retention-days`.
 - Record an exception to a check, with its reason, where the tool reads it: `.github/zizmor.yml` or `.github/actionlint.yaml`.
