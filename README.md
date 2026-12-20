@@ -13,12 +13,12 @@ config:
 flowchart TB
     Agent([Agent session]):::outside
     Project([Project's workflows]):::outside
-    subgraph Pub[github-standards]
+    subgraph Pub[tommystandards/github]
         GH[github plugin<br>3 conventions]:::inside
         GA[github-actions plugin<br>9 conventions]:::inside
         Lint[Check workflows<br>reusable workflow]:::inside
     end
-    Market[[tjentic marketplace]]:::outside
+    Market[[tommystandards marketplace]]:::outside
 
     Market -->|1 installs a plugin into| Agent
     GH -->|2 gives rules for gh, issues and pull requests| Agent
@@ -78,7 +78,7 @@ pinned to a full commit SHA of this repository:
 jobs:
   workflows:
     name: Check workflows
-    uses: tommystandards/github-standards/.github/workflows/check-workflows.yml@<commit SHA>
+    uses: tommystandards/github/.github/workflows/check-workflows.yml@<commit SHA>
 ```
 
 Record an exception in the project's `.github/zizmor.yml` or `.github/actionlint.yaml`, with its reason.
@@ -86,7 +86,7 @@ Record an exception in the project's `.github/zizmor.yml` or `.github/actionlint
 ## What this repository doesn't hold
 
 - What a pull-request description contains, and the generic review procedure, are in
-  [dev-standards](https://github.com/tommystandards/dev-standards).
+  [tommystandards/dev](https://github.com/tommystandards/dev).
 - Creating, merging and watching pull requests is TJentic's code, not a skill.
 
 ## Layout
