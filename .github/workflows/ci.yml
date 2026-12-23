@@ -16,7 +16,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Check the plugins
-        uses: tommystandards/plugin-template@1f48085038dd510a6d77a26428c5d0d4af50852d
+        uses: tommystandards/plugin-template@d90e219885ac6b215bca9814b42a4965081bd515
   workflows:
     name: Check workflows
     uses: ./.github/workflows/check-workflows.yml
