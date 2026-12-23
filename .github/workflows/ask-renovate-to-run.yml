@@ -1,0 +1,50 @@
+name: Ask Renovate to Run
+
+# For a private repository on a free plan, where GitHub offers no auto-merge. Renovate merges a passing update itself,
+# but only when it next runs. This ticks "run again" on its Dependency Dashboard when a workflow on an update passes,
+# so the run follows in about a minute, and Renovate still decides what merges. docs/renovate/README.md shows the caller.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  ask:
+    name: Ask Renovate to run
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      startsWith(github.event.workflow_run.head_branch, 'renovate/') &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write # the dashboard's checkbox
+    concurrency:
+      group: ask-renovate-to-run
+      cancel-in-progress: false
+    steps:
+      - name: Tick run again on the Dependency Dashboard
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          number=$(gh api --paginate "repos/$REPO/issues?state=open&creator=app%2Frenovate&per_page=100" \
+            --jq '.[] | select(.title == "Dependency Dashboard" and (has("pull_request") | not)) | .number' | sed -n 1p)
+          [ -n "$number" ] || { echo "::error::$REPO has no open Dependency Dashboard"; exit 1; }
+          waiting='- [ ] <!-- manual job -->'
+          asked='- [x] <!-- manual job -->'
+          read_body() { gh api "repos/$REPO/issues/$number" --jq .body; }
+          # Each write starts from a fresh read, so only an edit made between the two is lost.
+          # A failed call ends the step with its own error, even where the caller tolerates a missing box.
+          swap() { # <from> <to>
+            local body
+            body=$(read_body) || exit 1
+            [[ $body == *"$1"* ]] || return 1
+            printf '%s' "${body/"$1"/"$2"}" | gh api -X PATCH "repos/$REPO/issues/$number" -F body=@- --silent || exit 1
+          }
+          # A box still ticked belongs to a run that may already have read this update, so tick it afresh.
+          swap "$asked" "$waiting" || true
+          swap "$waiting" "$asked" || { echo "::error::The dashboard has no run-again box to tick"; exit 1; }
