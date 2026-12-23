@@ -37,15 +37,13 @@ jobs:
           waiting='- [ ] <!-- manual job -->'
           asked='- [x] <!-- manual job -->'
           read_body() { gh api "repos/$REPO/issues/$number" --jq .body; }
-          # Each write starts from a fresh read, so it keeps what anyone else just changed.
+          # Each write starts from a fresh read, so only an edit made between the two is lost.
           swap() { # <from> <to>
             local body
             body=$(read_body)
-            [[ $body == *"$1"* ]] || return 0
+            [[ $body == *"$1"* ]] || return 1
             printf '%s' "${body/"$1"/"$2"}" | gh api -X PATCH "repos/$REPO/issues/$number" -F body=@- --silent
           }
-          body=$(read_body)
-          [[ $body == *"$waiting"* || $body == *"$asked"* ]] || { echo "::error::The dashboard has no run-again box"; exit 1; }
           # A box still ticked belongs to a run that may already have read this update, so tick it afresh.
-          swap "$asked" "$waiting"
-          swap "$waiting" "$asked"
+          swap "$asked" "$waiting" || true
+          swap "$waiting" "$asked" || { echo "::error::The dashboard has no run-again box to tick"; exit 1; }
