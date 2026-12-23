@@ -20,6 +20,7 @@ flowchart TB
         Ask[Ask Renovate to run<br>reusable workflow]:::inside
     end
     Market[[tommystandards marketplace]]:::outside
+    Renovate([Renovate]):::outside
 
     Market -->|1 installs a plugin into| Agent
     GH -->|2 gives rules for gh, issues and pull requests| Agent
@@ -27,7 +28,7 @@ flowchart TB
     Project -->|4 calls| Lint
     Lint -->|5 reports actionlint and zizmor findings to| Project
     Project -->|6 calls when a Renovate update passes| Ask
-    Ask -->|7 asks Renovate to run again on| Project
+    Ask -->|7 ticks run again for| Renovate
 
     classDef inside fill:#1F6FEB,stroke:#0B3D91,color:#FFFFFF
     classDef outside fill:#F2CC60,stroke:#9A6700,color:#1F2328
@@ -89,7 +90,7 @@ Record an exception in the project's `.github/zizmor.yml` or `.github/actionlint
 ## Merge Renovate updates in a private repository
 
 [`ask-renovate-to-run.yml`](.github/workflows/ask-renovate-to-run.yml) is a reusable workflow that has Renovate merge a
-passing update within minutes where GitHub offers no auto-merge. See [the guide](docs/renovate/README.md).
+passing update within minutes where GitHub offers no auto-merge. See [how to merge Renovate updates in a private repository](docs/renovate/README.md).
 
 ## What this repository doesn't hold
 

@@ -1,4 +1,4 @@
-name: Ask Renovate to run
+name: Ask Renovate to Run
 
 # For a private repository on a free plan, where GitHub offers no auto-merge. Renovate merges a passing update itself,
 # but only when it next runs. This ticks "run again" on its Dependency Dashboard when a workflow on an update passes,
@@ -19,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      contents: read
       issues: write # the dashboard's checkbox
     concurrency:
       group: ask-renovate-to-run
@@ -33,14 +34,18 @@ jobs:
           number=$(gh api --paginate "repos/$REPO/issues?state=open&creator=app%2Frenovate&per_page=100" \
             --jq '.[] | select(.title == "Dependency Dashboard" and (has("pull_request") | not)) | .number' | sed -n 1p)
           [ -n "$number" ] || { echo "::error::$REPO has no open Dependency Dashboard"; exit 1; }
-          body=$(gh api "repos/$REPO/issues/$number" --jq .body)
           waiting='- [ ] <!-- manual job -->'
           asked='- [x] <!-- manual job -->'
-          write() { printf '%s' "$1" | gh api -X PATCH "repos/$REPO/issues/$number" -F body=@- --silent; }
+          read_body() { gh api "repos/$REPO/issues/$number" --jq .body; }
+          # Each write starts from a fresh read, so it keeps what anyone else just changed.
+          swap() { # <from> <to>
+            local body
+            body=$(read_body)
+            [[ $body == *"$1"* ]] || return 0
+            printf '%s' "${body/"$1"/"$2"}" | gh api -X PATCH "repos/$REPO/issues/$number" -F body=@- --silent
+          }
+          body=$(read_body)
+          [[ $body == *"$waiting"* || $body == *"$asked"* ]] || { echo "::error::The dashboard has no run-again box"; exit 1; }
           # A box still ticked belongs to a run that may already have read this update, so tick it afresh.
-          if [[ $body == *"$asked"* ]]; then
-            body=${body/"$asked"/"$waiting"}
-            write "$body"
-          fi
-          [[ $body == *"$waiting"* ]] || { echo "::error::The dashboard has no run-again box"; exit 1; }
-          write "${body/"$waiting"/"$asked"}"
+          swap "$asked" "$waiting"
+          swap "$waiting" "$asked"

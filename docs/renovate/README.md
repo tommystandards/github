@@ -1,14 +1,20 @@
 # Merge Renovate updates in a private repository
 
-A private repository on a free plan has no auto-merge, so a passing Renovate update there waits for Renovate's next run,
-which can be hours or days away. [`ask-renovate-to-run.yml`](../../.github/workflows/ask-renovate-to-run.yml) asks for
-that run when one of the repository's workflows passes on an update. It merges nothing itself: Renovate does, by its own
-settings.
+A free private repository has no auto-merge, so a passing Renovate update waits hours or days for Renovate's next run.
+[`ask-renovate-to-run.yml`](../../.github/workflows/ask-renovate-to-run.yml) asks for that run as soon as a workflow
+passes on an update. It merges nothing: Renovate does, by its own settings.
+
+## Before you start
+
+- The Renovate app (`renovate[bot]`) covers the repository, and its settings merge updates automatically.
+- The repository has Renovate's open issue titled `Dependency Dashboard`, with its box to run again.
+
+## Add the workflow
 
 Add `.github/workflows/ask-renovate-to-run.yml` to the repository, naming each workflow that runs on an update:
 
 ```yaml
-name: Ask Renovate to run
+name: Ask Renovate to Run
 
 on:
   workflow_run: # zizmor: ignore[dangerous-triggers] checks out nothing and runs nothing from the branch
@@ -27,8 +33,21 @@ jobs:
   ask:
     name: Ask Renovate to run
     permissions:
+      contents: read
       issues: write # the dashboard's checkbox
     uses: tommystandards/github/.github/workflows/ask-renovate-to-run.yml@<commit SHA>
 ```
 
 GitHub starts it only once the file is on the default branch.
+
+## Check that it works
+
+The next update whose workflow passes starts an `Ask Renovate to Run` run, the dashboard's box clears as Renovate runs,
+and the update merges within a few minutes.
+
+## When an update stays open
+
+- The run failed with `no open Dependency Dashboard` or `no run-again box`: turn the dashboard on and keep its title.
+- No run started: name every pull-request workflow under `workflows`, as each appears in its own `name`.
+- The run passed and nothing merged: check that every workflow on the update passed, and that Renovate's settings merge
+  that kind of update.
