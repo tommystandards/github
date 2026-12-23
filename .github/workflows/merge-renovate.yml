@@ -1,0 +1,49 @@
+name: Merge Renovate
+
+# For a private repository on a free plan, where GitHub offers no auto-merge: merge a Renovate pull request as soon as
+# every workflow run on its head has passed. The caller runs this when any of its pull-request workflows completes. The
+# README shows the caller.
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  merge:
+    name: Merge a passing Renovate pull request
+    if: >-
+      startsWith(github.event.workflow_run.head_branch, 'renovate/') &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read # the workflow runs on the head
+      contents: write # the merge
+      pull-requests: write # the merge
+    # Two workflows that finish together take turns, and the second finds nothing left to merge.
+    concurrency:
+      group: merge-renovate-${{ github.event.workflow_run.head_branch }}
+      cancel-in-progress: false
+    steps:
+      - name: Merge when every run on the head passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          number=$(gh api "repos/$REPO/pulls?state=open&head=$OWNER:$BRANCH" \
+            --jq '.[] | select(.user.login == "renovate[bot]" and .head.sha == env.SHA) | .number')
+          [ -n "$number" ] || { echo "No open Renovate pull request at this head"; exit 0; }
+          # A branch someone else committed to is theirs to merge.
+          others=$(gh api --paginate "repos/$REPO/pulls/$number/commits" \
+            --jq '.[] | select(.author.login != "renovate[bot]") | .sha')
+          [ -z "$others" ] || { echo "Someone else committed to #$number"; exit 0; }
+          # The latest run of each workflow and event counts. One still running has no conclusion.
+          waiting=$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&per_page=100" \
+            --jq '.workflow_runs | group_by([.workflow_id, .event]) | map(max_by(.run_number)) | .[]
+              | select(.conclusion | IN("success", "neutral", "skipped") | not) | .name')
+          [ -z "$waiting" ] || { echo "Waiting for: $waiting"; exit 0; }
+          gh pr merge "$number" -R "$REPO" --merge --match-head-commit "$SHA"

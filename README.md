@@ -83,6 +83,28 @@ jobs:
 
 Record an exception in the project's `.github/zizmor.yml` or `.github/actionlint.yaml`, with its reason.
 
+## Merge Renovate updates in a private repository
+
+A private repository on a free plan has no auto-merge, so a Renovate update there waits for a later Renovate run.
+[`merge-renovate.yml`](.github/workflows/merge-renovate.yml) merges it as soon as every workflow run on its head has
+passed. It leaves a branch someone else committed to alone. A project adds this workflow, naming each of its workflows
+that runs on a pull request:
+
+```yaml
+name: Merge Renovate
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+permissions:
+  actions: read
+  contents: write
+  pull-requests: write
+jobs:
+  merge:
+    uses: tommystandards/github/.github/workflows/merge-renovate.yml@<commit SHA>
+```
+
 ## What this repository doesn't hold
 
 - What a pull-request description contains, and the generic review procedure, are in
