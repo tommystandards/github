@@ -17,6 +17,7 @@ flowchart TB
         GH[github plugin<br>3 conventions]:::inside
         GA[github-actions plugin<br>9 conventions]:::inside
         Lint[Check workflows<br>reusable workflow]:::inside
+        Ask[Ask Renovate to run<br>reusable workflow]:::inside
     end
     Market[[tommystandards marketplace]]:::outside
 
@@ -25,6 +26,8 @@ flowchart TB
     GA -->|3 gives rules for writing workflows| Agent
     Project -->|4 calls| Lint
     Lint -->|5 reports actionlint and zizmor findings to| Project
+    Project -->|6 calls when a Renovate update passes| Ask
+    Ask -->|7 asks Renovate to run again on| Project
 
     classDef inside fill:#1F6FEB,stroke:#0B3D91,color:#FFFFFF
     classDef outside fill:#F2CC60,stroke:#9A6700,color:#1F2328
@@ -85,25 +88,8 @@ Record an exception in the project's `.github/zizmor.yml` or `.github/actionlint
 
 ## Merge Renovate updates in a private repository
 
-A private repository on a free plan has no auto-merge, so a Renovate update there waits for a later Renovate run.
-[`merge-renovate.yml`](.github/workflows/merge-renovate.yml) merges it as soon as every workflow run on its head has
-passed. It leaves a branch someone else committed to alone. A project adds this workflow, naming each of its workflows
-that runs on a pull request:
-
-```yaml
-name: Merge Renovate
-on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-permissions:
-  actions: read
-  contents: write
-  pull-requests: write
-jobs:
-  merge:
-    uses: tommystandards/github/.github/workflows/merge-renovate.yml@<commit SHA>
-```
+[`ask-renovate-to-run.yml`](.github/workflows/ask-renovate-to-run.yml) is a reusable workflow that has Renovate merge a
+passing update within minutes where GitHub offers no auto-merge. See [the guide](docs/renovate/README.md).
 
 ## What this repository doesn't hold
 
