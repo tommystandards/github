@@ -87,10 +87,11 @@ jobs:
 
 Record an exception in the project's `.github/zizmor.yml` or `.github/actionlint.yaml`, with its reason.
 
-## Merge Renovate updates in a private repository
+## Ask Renovate to run
 
-[`ask-renovate-to-run.yml`](.github/workflows/ask-renovate-to-run.yml) is a reusable workflow that has Renovate merge a
-passing update within minutes where GitHub offers no auto-merge. See [how to merge Renovate updates in a private repository](docs/renovate/README.md).
+[`ask-renovate-to-run.yml`](.github/workflows/ask-renovate-to-run.yml) is a reusable workflow that has Renovate run within
+minutes: after an update passes where GitHub offers no auto-merge, or whenever a scheduled workflow finds something to
+update. See [how to ask Renovate to run](docs/renovate/README.md).
 
 ## What this repository doesn't hold
 

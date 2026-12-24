@@ -1,16 +1,25 @@
-# Merge Renovate updates in a private repository
+# Ask Renovate to run
 
-A free private repository has no auto-merge, so a passing Renovate update waits hours or days for Renovate's next run.
-[`ask-renovate-to-run.yml`](../../.github/workflows/ask-renovate-to-run.yml) asks for that run as soon as a workflow
-passes on an update. It merges nothing: Renovate does, by its own settings.
+The hosted Renovate app can take hours to run again.
+[`ask-renovate-to-run.yml`](../../.github/workflows/ask-renovate-to-run.yml) asks for a run now, by ticking the box on
+the repository's Dependency Dashboard. It merges nothing: Renovate does, by its own settings.
 
-## Before you start
+A scheduled or manually started workflow can call it whenever it finds something to update, as
+[tommystandards/marketplace](https://github.com/tommystandards/marketplace/tree/main/docs/pins) does for its pins. The
+caller decides when to ask, so give its job the permissions shown below and its own `if:`.
+
+## Merge updates in a private repository
+
+A free private repository has no auto-merge, so a passing Renovate update waits for Renovate's next run. Ask for that run
+as soon as a workflow passes on an update.
+
+### Before you start
 
 - The Renovate app (`renovate[bot]`) covers the repository, and its settings merge updates automatically.
 - The repository has Renovate's open issue titled `Dependency Dashboard`, with its box to run again.
 - Renovate's branches start with `renovate/`, its default `branchPrefix`.
 
-## Add the workflow
+### Add the workflow
 
 Add `.github/workflows/ask-renovate-to-run.yml` to the repository, naming each workflow that runs on an update:
 
@@ -42,12 +51,12 @@ jobs:
 
 GitHub starts it only once the file is on the default branch.
 
-## Check that it works
+### Check that it works
 
 The next update whose workflow passes starts an `Ask Renovate to Run` run, the dashboard's box clears as Renovate runs,
 and the update merges within a few minutes.
 
-## When an update stays open
+### When an update stays open
 
 - The run failed with `no open Dependency Dashboard`: turn on `dependencyDashboard` and keep its default title.
 - The run failed with `no run-again box to tick`: someone edited the box out. Renovate writes it back on its next run.

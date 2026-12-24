@@ -1,8 +1,8 @@
 name: Ask Renovate to Run
 
-# For a private repository on a free plan, where GitHub offers no auto-merge. Renovate merges a passing update itself,
-# but only when it next runs. This ticks "run again" on its Dependency Dashboard when a workflow on an update passes,
-# so the run follows in about a minute, and Renovate still decides what merges. docs/renovate/README.md shows the caller.
+# Ticks "run again" on Renovate's Dependency Dashboard, so a run follows in about a minute instead of at Mend's next one.
+# Renovate still decides what it opens and merges. docs/renovate/README.md shows the callers.
+# A `workflow_run` caller asks only after a passing update. A scheduled or manual caller decides for itself when to ask.
 on:
   workflow_call:
 
@@ -13,9 +13,10 @@ jobs:
   ask:
     name: Ask Renovate to run
     if: >-
-      github.event.workflow_run.conclusion == 'success' &&
+      github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
       startsWith(github.event.workflow_run.head_branch, 'renovate/') &&
-      github.event.workflow_run.head_repository.full_name == github.repository
+      github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -45,6 +46,6 @@ jobs:
             [[ $body == *"$1"* ]] || return 1
             printf '%s' "${body/"$1"/"$2"}" | gh api -X PATCH "repos/$REPO/issues/$number" -F body=@- --silent || exit 1
           }
-          # A box still ticked belongs to a run that may already have read this update, so tick it afresh.
+          # A box still ticked belongs to a run that may already have read what changed, so tick it afresh.
           swap "$asked" "$waiting" || true
           swap "$waiting" "$asked" || { echo "::error::The dashboard has no run-again box to tick"; exit 1; }
