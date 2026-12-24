@@ -1,12 +1,19 @@
 # Ask Renovate to run
 
-The hosted Renovate app can take hours to run again.
-[`ask-renovate-to-run.yml`](../../.github/workflows/ask-renovate-to-run.yml) asks for a run now, by ticking the box on
-the repository's Dependency Dashboard. It merges nothing: Renovate does, by its own settings.
+The hosted Renovate app can take hours to run again. The
+[`ask-renovate-to-run`](../../.github/actions/ask-renovate-to-run/action.yml) action asks for a run now, by ticking the
+box on the repository's Dependency Dashboard. It merges nothing: Renovate does, by its own settings.
 
-A scheduled or manually started workflow can call it whenever it finds something to update, as
-[tommystandards/marketplace](https://github.com/tommystandards/marketplace/tree/main/docs/pins) does for its pins. The
-caller decides when to ask, so give its job the permissions shown below and its own `if:`.
+Both uses need the Renovate app (`renovate[bot]`) on the repository and Renovate's open issue titled
+`Dependency Dashboard`, with its box to run again.
+
+- **Pins that wait:** call the
+  [pin watcher](https://github.com/tommystandards/renovate-config/tree/main/docs/watch-pins), which asks whenever a
+  publisher has merged something the repository doesn't have yet.
+- **Updates that wait to merge in a private repository:** follow the steps below.
+
+Name the action and the workflow here at `main`, not at a commit. A pin that is wrong would break the thing that
+repairs pins, and Renovate's preset leaves these references alone.
 
 ## Merge updates in a private repository
 
@@ -15,8 +22,7 @@ as soon as a workflow passes on an update.
 
 ### Before you start
 
-- The Renovate app (`renovate[bot]`) covers the repository, and its settings merge updates automatically.
-- The repository has Renovate's open issue titled `Dependency Dashboard`, with its box to run again.
+- Renovate's settings merge updates automatically.
 - Renovate's branches start with `renovate/`, its default `branchPrefix`.
 
 ### Add the workflow
@@ -46,7 +52,7 @@ jobs:
     permissions:
       contents: read
       issues: write # the dashboard's checkbox
-    uses: tommystandards/github/.github/workflows/ask-renovate-to-run.yml@<commit SHA>
+    uses: tommystandards/github/.github/workflows/ask-renovate-to-run.yml@main # zizmor: ignore[unpinned-uses] pinned, a bad pin would break what repairs pins
 ```
 
 GitHub starts it only once the file is on the default branch.

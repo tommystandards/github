@@ -17,7 +17,7 @@ flowchart TB
         GH[github plugin<br>3 conventions]:::inside
         GA[github-actions plugin<br>9 conventions]:::inside
         Lint[Check workflows<br>reusable workflow]:::inside
-        Ask[Ask Renovate to run<br>reusable workflow]:::inside
+        Ask[Ask Renovate to run<br>action and reusable workflow]:::inside
     end
     Market[[tommystandards marketplace]]:::outside
     Renovate([Renovate]):::outside
@@ -27,7 +27,7 @@ flowchart TB
     GA -->|3 gives rules for writing workflows| Agent
     Project -->|4 calls| Lint
     Lint -->|5 reports actionlint and zizmor findings to| Project
-    Project -->|6 calls when a Renovate update passes| Ask
+    Project -->|6 calls when an update passes or a pin waits| Ask
     Ask -->|7 ticks run again for| Renovate
 
     classDef inside fill:#1F6FEB,stroke:#0B3D91,color:#FFFFFF
@@ -89,9 +89,10 @@ Record an exception in the project's `.github/zizmor.yml` or `.github/actionlint
 
 ## Ask Renovate to run
 
-[`ask-renovate-to-run.yml`](.github/workflows/ask-renovate-to-run.yml) is a reusable workflow that has Renovate run within
-minutes: after an update passes where GitHub offers no auto-merge, or whenever a scheduled workflow finds something to
-update. See [how to ask Renovate to run](docs/renovate/README.md).
+The [`ask-renovate-to-run`](.github/actions/ask-renovate-to-run/action.yml) action has Renovate run within minutes. The
+pin watcher uses it when a publisher has merged, and
+[`ask-renovate-to-run.yml`](.github/workflows/ask-renovate-to-run.yml) uses it when an update passes where GitHub offers
+no auto-merge. See [how to ask Renovate to run](docs/renovate/README.md).
 
 ## What this repository doesn't hold
 

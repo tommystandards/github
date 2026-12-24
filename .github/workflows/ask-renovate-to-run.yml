@@ -1,8 +1,8 @@
 name: Ask Renovate to Run
 
-# Ticks "run again" on Renovate's Dependency Dashboard, so a run follows in about a minute instead of at Mend's next one.
-# Renovate still decides what it opens and merges. docs/renovate/README.md shows the callers.
-# A `workflow_run` caller asks only after a passing update. A scheduled or manual caller decides for itself when to ask.
+# For a private repository on a free plan, where GitHub offers no auto-merge. Renovate merges a passing update itself,
+# but only when it next runs. This asks for that run when a workflow on an update passes, so it follows in about a
+# minute, and Renovate still decides what merges. docs/renovate/README.md shows the caller, which names this at main.
 on:
   workflow_call:
 
@@ -13,10 +13,9 @@ jobs:
   ask:
     name: Ask Renovate to run
     if: >-
-      github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.conclusion == 'success' &&
       startsWith(github.event.workflow_run.head_branch, 'renovate/') &&
-      github.event.workflow_run.head_repository.full_name == github.repository)
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -26,26 +25,5 @@ jobs:
       group: ask-renovate-to-run
       cancel-in-progress: false
     steps:
-      - name: Tick run again on the Dependency Dashboard
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          number=$(gh api --paginate "repos/$REPO/issues?state=open&creator=app%2Frenovate&per_page=100" \
-            --jq '.[] | select(.title == "Dependency Dashboard" and (has("pull_request") | not)) | .number' | sed -n 1p)
-          [ -n "$number" ] || { echo "::error::$REPO has no open Dependency Dashboard"; exit 1; }
-          waiting='- [ ] <!-- manual job -->'
-          asked='- [x] <!-- manual job -->'
-          read_body() { gh api "repos/$REPO/issues/$number" --jq .body; }
-          # Each write starts from a fresh read, so only an edit made between the two is lost.
-          # A failed call ends the step with its own error, even where the caller tolerates a missing box.
-          swap() { # <from> <to>
-            local body
-            body=$(read_body) || exit 1
-            [[ $body == *"$1"* ]] || return 1
-            printf '%s' "${body/"$1"/"$2"}" | gh api -X PATCH "repos/$REPO/issues/$number" -F body=@- --silent || exit 1
-          }
-          # A box still ticked belongs to a run that may already have read what changed, so tick it afresh.
-          swap "$asked" "$waiting" || true
-          swap "$waiting" "$asked" || { echo "::error::The dashboard has no run-again box to tick"; exit 1; }
+      - name: Ask Renovate to run
+        uses: tommystandards/github/.github/actions/ask-renovate-to-run@main # zizmor: ignore[unpinned-uses] pinned, a bad pin would break what repairs pins
