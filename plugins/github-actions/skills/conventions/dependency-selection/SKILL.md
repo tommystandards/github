@@ -1,6 +1,8 @@
 ---
 name: dependency-selection
 description: "Use when adding, changing or reviewing a uses: line in a GitHub Actions workflow or action, choosing which action or reusable workflow to depend on."
+metadata:
+  covers-files: [".github/workflows/**", ".github/actions/**", "**/action.yml"]
 ---
 
 # Choosing actions
