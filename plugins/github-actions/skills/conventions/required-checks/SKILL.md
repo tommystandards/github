@@ -1,6 +1,8 @@
 ---
 name: required-checks
 description: "Use when adding, changing, renaming, removing or reviewing a CI job, changing a required workflow's on: triggers or which checks a ruleset requires, or making a workflow skip a job a change doesn't need."
+metadata:
+  covers-files: [".github/workflows/**", ".github/actions/**", "**/action.yml"]
 ---
 
 # Required checks

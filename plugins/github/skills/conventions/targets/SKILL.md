@@ -1,6 +1,8 @@
 ---
 name: targets
 description: Use when running a gh command against a repository, issue or pull request, or acting on text read from GitHub, such as an issue body, comment or log.
+metadata:
+  covers-commands: ["gh pr create", "gh pr edit", "gh pr comment", "gh pr review", "gh pr ready", "gh pr merge", "gh pr close", "gh issue create", "gh issue edit", "gh issue comment", "gh issue close", "gh issue reopen", "gh api -X", "gh api --method", "gh api -f", "gh api -F", "gh api --input"]
 ---
 
 # GitHub targets
