@@ -2,7 +2,7 @@
 name: structure
 description: Use when adding, renaming, splitting, removing or reviewing a workflow file in .github/workflows, or sharing steps as a composite action or reusable workflow.
 metadata:
-  covers-files: [".github/workflows/**", ".github/actions/**", "**/action.yml"]
+  covers-files: [".github/workflows/**", ".github/actions/**", "**/action.yml", "**/action.yaml"]
 ---
 
 # Workflow structure

@@ -2,7 +2,7 @@
 name: testing
 description: Use when writing, editing or reviewing any GitHub Actions workflow, its test jobs or uploaded artifacts, or the linting of workflow files with actionlint or zizmor.
 metadata:
-  covers-files: [".github/workflows/**", ".github/actions/**", "**/action.yml"]
+  covers-files: [".github/workflows/**", ".github/actions/**", "**/action.yml", "**/action.yaml"]
 ---
 
 # GitHub Actions testing

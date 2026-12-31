@@ -2,7 +2,7 @@
 name: build
 description: Use when writing, changing or reviewing a GitHub Actions job's runs-on, setup actions, toolchain versions or caching.
 metadata:
-  covers-files: [".github/workflows/**", ".github/actions/**", "**/action.yml"]
+  covers-files: [".github/workflows/**", ".github/actions/**", "**/action.yml", "**/action.yaml"]
 ---
 
 # GitHub Actions build
