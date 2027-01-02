@@ -3,6 +3,8 @@ name: review-comments
 description: Use when posting review findings as inline comments on a pull request.
 metadata:
   covers-commands: ["gh pr review", "gh api -X", "gh api --method", "gh api -f", "gh api -F", "gh api --field", "gh api --raw-field", "gh api --input"]
+  loads-on: {run: gh pr review 12 --comment}
+  not-on: {run: gh pr view 12}
 ---
 
 # Review comments

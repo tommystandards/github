@@ -3,6 +3,8 @@ name: publishing
 description: Use when writing or reviewing a GitHub Actions workflow that publishes a package or image, deploys, releases from a tag, or pushes to a protected default branch.
 metadata:
   covers-files: [".github/workflows/**", ".github/actions/**", "**/action.yml", "**/action.yaml"]
+  loads-on: {write: .github/workflows/ci.yml}
+  not-on: {write: src/export.rs}
 ---
 
 # Publishing from GitHub Actions

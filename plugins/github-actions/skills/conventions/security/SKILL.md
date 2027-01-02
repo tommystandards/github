@@ -3,6 +3,8 @@ name: security
 description: "Use when writing or reviewing any GitHub Actions workflow or action: permissions, uses: pinning, checkout, secrets, untrusted input or cloud sign-in."
 metadata:
   covers-files: [".github/workflows/**", ".github/actions/**", "**/action.yml", "**/action.yaml"]
+  loads-on: {write: .github/workflows/ci.yml}
+  not-on: {write: src/export.rs}
 ---
 
 # GitHub Actions security

@@ -3,6 +3,8 @@ name: reliability
 description: "Use when adding, writing or reviewing any GitHub Actions workflow or job: its concurrency, cancellation, timeouts, job conditions or failure reporting."
 metadata:
   covers-files: [".github/workflows/**", ".github/actions/**", "**/action.yml", "**/action.yaml"]
+  loads-on: {write: .github/workflows/ci.yml}
+  not-on: {write: src/export.rs}
 ---
 
 # GitHub Actions reliability

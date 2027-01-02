@@ -3,6 +3,8 @@ name: style
 description: "Use when writing, editing or reviewing any GitHub Actions workflow or action: naming workflows, jobs, steps, inputs or variables, or writing a run: block or YAML comment."
 metadata:
   covers-files: [".github/workflows/**", ".github/actions/**", "**/action.yml", "**/action.yaml"]
+  loads-on: {write: .github/workflows/ci.yml}
+  not-on: {write: src/export.rs}
 ---
 
 # GitHub Actions style

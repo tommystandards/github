@@ -3,6 +3,8 @@ name: dependency-selection
 description: "Use when adding, changing or reviewing a uses: line in a GitHub Actions workflow or action, choosing which action or reusable workflow to depend on."
 metadata:
   covers-files: [".github/workflows/**", ".github/actions/**", "**/action.yml", "**/action.yaml"]
+  loads-on: {write: .github/workflows/ci.yml}
+  not-on: {write: src/export.rs}
 ---
 
 # Choosing actions
