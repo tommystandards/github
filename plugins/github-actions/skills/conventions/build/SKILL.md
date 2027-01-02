@@ -3,6 +3,8 @@ name: build
 description: Use when writing, changing or reviewing a GitHub Actions job's runs-on, setup actions, toolchain versions or caching.
 metadata:
   covers-files: [".github/workflows/**", ".github/actions/**", "**/action.yml", "**/action.yaml"]
+  loads-on: {write: .github/workflows/ci.yml}
+  not-on: {write: src/export.rs}
 ---
 
 # GitHub Actions build
