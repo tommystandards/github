@@ -16,7 +16,7 @@ Owns validating workflow files, the layout of test jobs and the artifacts they u
 
 ```sh
 uvx --from actionlint-py==1.7.12.25 actionlint
-uvx zizmor==1.33.1 --persona pedantic .
+uvx zizmor==1.34.0 --persona pedantic .
 ```
 
 ## Check
